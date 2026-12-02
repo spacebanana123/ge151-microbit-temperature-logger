@@ -1,0 +1,128 @@
+# Exercise 9 - Temperature logger (Chemical / Materials)
+# Group:
+# NetIDs:
+#
+# The board records its temperature every few seconds into its own data log.
+# Warm it up (hold it or set it near a heat source) then let it
+# cool. Press A for the current trend & B for a summary. Plug it in and open
+# MY_DATA.HTM on the MICROBIT drive to download your data as a CSV after taking measurements.
+#
+# Note: temperature() reads the chip not the air so it changes slowly
+# and only reads whole degrees.
+from microbit import *
+import log
+
+LOG_EVERY_MS = 5000
+
+
+def c_to_f(celsius: float) -> float:
+    """Convert Celsius to Fahrenheit.
+
+    Parameters
+    ----------
+    celsius : float
+
+    Returns
+    -------
+    float
+    """
+    # TODO
+    raise NotImplementedError("TODO")
+
+
+def moving_average(readings: list, k: int):
+    """The averages of every k readings in a row as a generator.
+
+    Parameters
+    ----------
+    readings : list[float]
+    k : int
+        Window size, at least 1.
+
+    Yields
+    ------
+    float
+        len(readings) - k + 1 averages (none if there are fewer than k readings).
+    """
+    # TODO
+    raise NotImplementedError("TODO")
+
+
+def trend(readings: list, k: int, tolerance: float) -> str:
+    """Is it warming, cooling, or holding steady?
+
+    Compares the average of the last k readings with the average of the k
+    readings just before them.
+
+    Parameters
+    ----------
+    readings : list[float]
+    k : int
+    tolerance : float
+        Changes this small or smaller count as steady.
+
+    Returns
+    -------
+    str
+        "warming", "cooling", "steady", or "?" if there are fewer than 2*k
+        readings.
+    """
+    # TODO
+    raise NotImplementedError("TODO")
+
+
+class Summary:
+    """Running minimum, maximum, and mean of the readings added so far.
+
+    Stores only a count, a total, a min, and a max (the board has very
+    little memory). NOT every reading.
+    """
+
+    def __init__(self) -> None:
+        # TODO
+        raise NotImplementedError("TODO")
+
+    def add(self, value: float) -> None:
+        # TODO
+        raise NotImplementedError("TODO")
+
+    def mean(self) -> float:
+        """The mean so far.
+
+        Raises
+        ------
+        ValueError
+            If nothing has been added yet.
+        """
+        # TODO
+        raise NotImplementedError("TODO")
+
+    def __str__(self) -> str:
+        # TODO
+        raise NotImplementedError("TODO")
+
+
+def main() -> None:
+    log.set_labels("temp_c", "temp_f", timestamp=log.SECONDS)
+    recent: list = []
+    summary = Summary()
+    last_log = -LOG_EVERY_MS
+    while True:
+        if running_time() - last_log >= LOG_EVERY_MS:
+            last_log = running_time()
+            t = temperature()
+            log.add({"temp_c": t, "temp_f": c_to_f(t)})
+            summary.add(t)
+            recent = (recent + [t])[-20:]
+            display.show(Image.DIAMOND_SMALL, wait=False)
+            sleep(100)
+            display.clear()
+        if button_a.was_pressed():
+            display.scroll(trend(recent, 5, 0.5))
+        if button_b.was_pressed():
+            display.scroll(str(summary))
+        sleep(20)
+
+
+if __name__ == "__main__":
+    main()
