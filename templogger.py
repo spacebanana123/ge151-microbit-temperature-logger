@@ -1,6 +1,6 @@
 # Exercise 9 - Temperature logger (Chemical / Materials)
-# Group:
-# NetIDs:
+# Group: Matt Peng, Justin Yang
+# NetIDs: wky5769, JUSTIN ADD YOUR NET ID
 #
 # The board records its temperature every few seconds into its own data log.
 # Warm it up (hold it or set it near a heat source) then let it
@@ -67,8 +67,15 @@ def trend(readings: list, k: int, tolerance: float) -> str:
         "warming", "cooling", "steady", or "?" if there are fewer than 2*k
         readings.
     """
-    # TODO
-    raise NotImplementedError("TODO")
+    if len(readings) < 2 * k:
+        return "?"
+    averages = list(moving_average(readings,k))
+    change = averages[-1] - averages[-2]
+    if change < tolerance:
+        return "steady"
+    if change < 0:
+        return "cooling"
+    return "warming"
 
 
 class Summary:
@@ -79,12 +86,21 @@ class Summary:
     """
 
     def __init__(self) -> None:
-        # TODO
-        raise NotImplementedError("TODO")
+        self.count = 0
+        self.total = 0
+        self.max = None
+        self.min = None
 
     def add(self, value: float) -> None:
-        # TODO
-        raise NotImplementedError("TODO")
+        if self.min is None or self.max is None:
+            self.min = value
+            self.max = value
+        elif self.min > value:
+            self.min = value
+        elif self.max < value:
+            self.max = value
+        self.count += 1
+        self.total += value
 
     def mean(self) -> float:
         """The mean so far.
@@ -94,12 +110,12 @@ class Summary:
         ValueError
             If nothing has been added yet.
         """
-        # TODO
-        raise NotImplementedError("TODO")
+        if self.count == 0:
+            return ValueError("Nothing added yet")
+        return self.total / self.count
 
     def __str__(self) -> str:
-        # TODO
-        raise NotImplementedError("TODO")
+        return "Readings. Count: " + self.count + " Total: " + self.total + " Max: " self.max + " Min: " self.min
 
 
 def main() -> None:
