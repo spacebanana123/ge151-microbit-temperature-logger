@@ -1,6 +1,6 @@
 # Exercise 9 - Temperature logger (Chemical / Materials)
 # Group: Matt Peng, Justin Yang
-# NetIDs: wky5769, JUSTIN ADD YOUR NET ID
+# NetIDs: wky5769, chp4463
 #
 # The board records its temperature every few seconds into its own data log.
 # Warm it up (hold it or set it near a heat source) then let it
@@ -26,8 +26,7 @@ def c_to_f(celsius: float) -> float:
     -------
     float
     """
-    # TODO
-    raise NotImplementedError("TODO")
+    return 9 / 5 * celsius + 32
 
 
 def moving_average(readings: list, k: int):
@@ -44,9 +43,12 @@ def moving_average(readings: list, k: int):
     float
         len(readings) - k + 1 averages (none if there are fewer than k readings).
     """
-    # TODO
-    raise NotImplementedError("TODO")
+    if k < 1:
+        raise ValueError("k < 1")
 
+    for i in range (len(readings) - k + 1):
+        subset = readings[i:i+k]
+        yield sum(subset) / k
 
 def trend(readings: list, k: int, tolerance: float) -> str:
     """Is it warming, cooling, or holding steady?
@@ -71,7 +73,7 @@ def trend(readings: list, k: int, tolerance: float) -> str:
         return "?"
     averages = list(moving_average(readings,k))
     change = averages[-1] - averages[-2]
-    if change < tolerance:
+    if abs(change) < tolerance:
         return "steady"
     if change < 0:
         return "cooling"
@@ -111,11 +113,11 @@ class Summary:
             If nothing has been added yet.
         """
         if self.count == 0:
-            return ValueError("Nothing added yet")
+            raise ValueError("Nothing added yet")
         return self.total / self.count
 
     def __str__(self) -> str:
-        return "Readings. Count: " + self.count + " Total: " + self.total + " Max: " self.max + " Min: " self.min
+        return "min " + str(self.min) + " max " + str(self.max) + " mean " + str(self.mean())
 
 
 def main() -> None:
